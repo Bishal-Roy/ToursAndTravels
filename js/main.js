@@ -452,6 +452,221 @@ function initWhyUsSection() {
 
 
 /* ============================================================
+   8b. OUR OFFICE — PHOTO GRID + LIGHTBOX (all 13 photos on click)
+   ============================================================ */
+
+// Full photo set for the lightbox — the grid on the page only shows a
+// curated 5, but every one of these is reachable via prev/next once open.
+const OFFICE_PHOTOS = [
+  { src: 'images/office/office-01-storefront.jpg', alt: 'The Desh Bidesh Tours and Travels team standing together outside our Dhaka office' },
+  { src: 'images/office/office-02-team-desks.jpg', alt: 'Our travel consultants at work in front of the world map wall' },
+  { src: 'images/office/office-03-desk-solo.jpg', alt: 'A travel consultant reviewing our services at his desk' },
+  { src: 'images/office/office-04-team-group.jpg', alt: 'The wider team gathered together in the office' },
+  { src: 'images/office/office-05-desk-solo.jpg', alt: 'A travel consultant planning a trip beside the world map' },
+  { src: 'images/office/office-06-selfie.jpg', alt: 'A candid team selfie, everyone gathered together after a busy day' },
+  { src: 'images/office/office-07-desk-solo.jpg', alt: 'A travel consultant assisting a client at his desk' },
+  { src: 'images/office/office-08-glass.jpg', alt: "A team briefing seen through the office's glass wall" },
+  { src: 'images/office/office-09-desk-solo.jpg', alt: 'A travel consultant reviewing a booking at his desk' },
+  { src: 'images/office/office-10-glass.jpg', alt: "The team in discussion, seen through the office's glass wall" },
+  { src: 'images/office/office-11-desk-solo.jpg', alt: 'A travel consultant at his desk, ready to help plan your journey' },
+  { src: 'images/office/office-12-glass.jpg', alt: "Another view of the team at work, seen through the office's glass wall" },
+  { src: 'images/office/office-13-desk-solo.jpg', alt: 'A travel consultant at his desk in front of the world map mural' },
+];
+
+function initOfficeSection() {
+  const photos = document.querySelectorAll('.office__photo');
+  if (!photos.length) return;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lightbox = initOfficeLightbox(OFFICE_PHOTOS);
+
+  // ── Entrance reveal: curtain wipe + soft tilt-in, staggered ──
+  if (reduceMotion) {
+    gsap.set(photos, { opacity: 1, clearProps: 'all' });
+  } else {
+    gsap.from(photos, {
+      scrollTrigger: {
+        trigger: '.office__gallery',
+        start: 'top 85%',
+      },
+      clipPath: 'inset(100% 0% 0% 0%)',
+      opacity: 0,
+      scale: 1.12,
+      rotate: (i) => (i % 2 === 0 ? -3 : 3),
+      duration: 1,
+      stagger: 0.1,
+      ease: 'power4.out',
+    });
+  }
+
+  // ── Scroll parallax: each photo's inner layer drifts as the page scrolls ──
+  if (!reduceMotion) {
+    photos.forEach((photo) => {
+      const inner = photo.querySelector('.office__photo-inner');
+      if (!inner) return;
+      gsap.fromTo(inner,
+        { yPercent: -8 },
+        {
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: photo,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        }
+      );
+    });
+
+    // ── Magnetic 3D tilt on hover (mouse only) ──
+    photos.forEach((photo) => {
+      photo.addEventListener('mousemove', onOfficePhotoMouseMove);
+      photo.addEventListener('mouseleave', onOfficePhotoMouseLeave);
+    });
+  }
+
+  // Each grid card opens the lightbox at its matching position in the full 13-photo set
+  photos.forEach((photo) => {
+    const index = parseInt(photo.dataset.index, 10) || 0;
+    photo.addEventListener('click', () => lightbox.open(index));
+    photo.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        lightbox.open(index);
+      }
+    });
+  });
+}
+
+function onOfficePhotoMouseMove(e) {
+  const card = e.currentTarget;
+  const rect = card.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const tiltX = ((y - cy) / cy) * 6;
+  const tiltY = ((cx - x) / cx) * 6;
+
+  gsap.to(card, {
+    rotateX: tiltX,
+    rotateY: tiltY,
+    y: -6,
+    transformPerspective: 900,
+    transformOrigin: 'center',
+    duration: 0.5,
+    ease: 'power1.out',
+    overwrite: 'auto',
+  });
+}
+
+function onOfficePhotoMouseLeave(e) {
+  const card = e.currentTarget;
+  gsap.to(card, {
+    rotateX: 0,
+    rotateY: 0,
+    y: 0,
+    duration: 0.6,
+    ease: 'power2.out',
+    overwrite: 'auto',
+  });
+}
+
+
+/* ============================================================
+   8c. OFFICE GALLERY LIGHTBOX — prev/next viewer with crossfade
+   ============================================================ */
+function initOfficeLightbox(slides) {
+  const lightbox       = document.getElementById('lightbox');
+  const lightboxImg     = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxCounter = document.getElementById('lightboxCounter');
+  const lightboxClose   = document.getElementById('lightboxClose');
+  const lightboxPrev    = document.getElementById('lightboxPrev');
+  const lightboxNext    = document.getElementById('lightboxNext');
+  if (!lightbox || !lightboxImg) return { open: () => {} };
+
+  let currentIndex = 0;
+  let isAnimating = false;
+
+  function renderSlide(index, direction) {
+    const slide = slides[index];
+    if (!slide) return;
+
+    const finish = () => {
+      lightboxImg.src = slide.src;
+      lightboxImg.alt = slide.alt;
+      lightboxCaption.textContent = slide.alt || '';
+      lightboxCounter.textContent = `${index + 1} / ${slides.length}`;
+
+      if (window.gsap) {
+        gsap.fromTo(lightboxImg,
+          { opacity: 0, x: direction === 'next' ? 28 : direction === 'prev' ? -28 : 0, scale: 0.97 },
+          { opacity: 1, x: 0, scale: 1, duration: 0.45, ease: 'power2.out', onComplete: () => { isAnimating = false; } }
+        );
+      } else {
+        isAnimating = false;
+      }
+    };
+
+    if (window.gsap && direction) {
+      isAnimating = true;
+      gsap.to(lightboxImg, {
+        opacity: 0,
+        x: direction === 'next' ? -28 : 28,
+        scale: 0.97,
+        duration: 0.28,
+        ease: 'power2.in',
+        onComplete: finish,
+      });
+    } else {
+      finish();
+    }
+  }
+
+  function openLightbox(index) {
+    currentIndex = index;
+    renderSlide(currentIndex, null);
+    lightbox.classList.add('is-active');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('is-active');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function goTo(direction) {
+    if (isAnimating || !slides.length) return;
+    currentIndex = direction === 'next'
+      ? (currentIndex + 1) % slides.length
+      : (currentIndex - 1 + slides.length) % slides.length;
+    renderSlide(currentIndex, direction);
+  }
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  if (lightboxNext) lightboxNext.addEventListener('click', () => goTo('next'));
+  if (lightboxPrev) lightboxPrev.addEventListener('click', () => goTo('prev'));
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('is-active')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowRight') goTo('next');
+    if (e.key === 'ArrowLeft') goTo('prev');
+  });
+
+  return { open: openLightbox };
+}
+
+
+/* ============================================================
    9. PROCESS / HOW IT WORKS
    ============================================================ */
 function initProcessSection() {
@@ -733,6 +948,7 @@ function init() {
   initDestinationsScroll();
   initSpecialSection();
   initWhyUsSection();
+  initOfficeSection();
   initProcessSection();
   initContactSection();
   initFooterAnimation();

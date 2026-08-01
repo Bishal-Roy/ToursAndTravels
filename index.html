@@ -550,6 +550,68 @@
     </div>
   </section>
 
+  <div class="s-bridge" style="background:linear-gradient(to bottom,#0A1628,#050b14)"></div>
+
+  <!-- ===================== OUR OFFICE ===================== -->
+  <section id="our-office" class="office" aria-labelledby="office-title">
+    <div class="office__container">
+      <div class="section-header">
+        <p class="section-header__eyebrow">Come Say Hello</p>
+        <h2 class="section-header__title section-header__title--light" id="office-title">Step Inside Our Office</h2>
+        <div class="section-header__line" aria-hidden="true"></div>
+        <p class="section-header__desc section-header__desc--light">Real people, real passion for travel — take a peek at our Dhaka office, where every journey begins.</p>
+      </div>
+
+      <div class="office__gallery">
+
+        <figure class="office__photo office__photo--feature" tabindex="0" data-index="0">
+          <div class="office__photo-inner">
+            <img src="images/office/office-01-storefront.jpg" alt="The Desh Bidesh Tours and Travels team standing together outside our Dhaka office" loading="lazy" />
+          </div>
+          <div class="office__shine" aria-hidden="true"></div>
+          <div class="office__zoom-hint" aria-hidden="true"><i class="fa-solid fa-expand"></i></div>
+        </figure>
+
+        <figure class="office__photo" tabindex="0" data-index="1">
+          <div class="office__photo-inner">
+            <img src="images/office/office-02-team-desks.jpg" alt="Our travel consultants at work in front of the world map wall" loading="lazy" />
+          </div>
+          <div class="office__shine" aria-hidden="true"></div>
+          <div class="office__zoom-hint" aria-hidden="true"><i class="fa-solid fa-expand"></i></div>
+        </figure>
+
+        <figure class="office__photo" tabindex="0" data-index="2">
+          <div class="office__photo-inner">
+            <img src="images/office/office-03-desk-solo.jpg" alt="A travel consultant reviewing our services at his desk" loading="lazy" />
+          </div>
+          <div class="office__shine" aria-hidden="true"></div>
+          <div class="office__zoom-hint" aria-hidden="true"><i class="fa-solid fa-expand"></i></div>
+        </figure>
+
+        <figure class="office__photo" tabindex="0" data-index="3">
+          <div class="office__photo-inner">
+            <img src="images/office/office-04-team-group.jpg" alt="The wider team gathered together in the office" loading="lazy" />
+          </div>
+          <div class="office__shine" aria-hidden="true"></div>
+          <div class="office__zoom-hint" aria-hidden="true"><i class="fa-solid fa-expand"></i></div>
+        </figure>
+
+        <figure class="office__photo" tabindex="0" data-index="5">
+          <div class="office__photo-inner">
+            <img src="images/office/office-06-selfie.jpg" alt="A candid team selfie, everyone gathered together after a busy day" loading="lazy" />
+          </div>
+          <div class="office__shine" aria-hidden="true"></div>
+          <div class="office__zoom-hint" aria-hidden="true"><i class="fa-solid fa-expand"></i></div>
+        </figure>
+
+      </div>
+
+      <p class="office__hint">Click any photo to see all 13 &mdash; <i class="fa-solid fa-images" aria-hidden="true"></i></p>
+    </div>
+  </section>
+
+  <div class="s-bridge" style="background:linear-gradient(to bottom,#050b14,#040f14)"></div>
+
   <!-- ===================== HOW IT WORKS ===================== -->
   <section class="process" aria-labelledby="process-title">
     <div class="process__container">
@@ -800,6 +862,24 @@
   <button id="backToTop" class="back-to-top" aria-label="Back to top" title="Back to top">
     <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
   </button>
+
+  <!-- ===================== OFFICE PHOTO LIGHTBOX ===================== -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Office photo viewer">
+    <button class="lightbox__close" id="lightboxClose" aria-label="Close image">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lightboxPrev" aria-label="Previous photo">
+      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <figure class="lightbox__frame">
+      <img class="lightbox__img" id="lightboxImg" src="" alt="" />
+      <figcaption class="lightbox__caption" id="lightboxCaption"></figcaption>
+      <span class="lightbox__counter" id="lightboxCounter"></span>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" id="lightboxNext" aria-label="Next photo">
+      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
 
   <!-- ===================== SCRIPTS ===================== -->
   <!-- GSAP 3 + Plugins -->
